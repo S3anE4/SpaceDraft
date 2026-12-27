@@ -175,7 +175,7 @@ def check_project_and_workflows() -> None:
         ERRORS.append("缺少 project.yml (XcodeGen)")
     else:
         txt = project_yml.read_text(encoding="utf-8")
-        for token in ["name: SpaceDraft", "SpaceDraftTests:", "IPHONEOS_DEPLOYMENT_TARGET: \"17.0\"", "SWIFT_VERSION:"]:
+        for token in ["name: SpaceDraft", "SpaceDraftTests:", "IPHONEOS_DEPLOYMENT_TARGET: \"17.0\"", "SWIFT_VERSION:", "NSCameraUsageDescription:"]:
             if token not in txt:
                 ERRORS.append(f"project.yml 缺少關鍵設定: {token}")
 

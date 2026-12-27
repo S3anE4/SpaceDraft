@@ -44,6 +44,13 @@ jobs:
             echo "::error::找不到編譯產物 $APP_PATH"
             exit 1
           fi
+          # 驗收關卡：確保編譯後的 Info.plist 必定包含相機權限說明，防止 iOS 啟動掃描閃退
+          python3 -c '
+          import plistlib, sys
+          p = plistlib.loads(open("'"$APP_PATH"'/Info.plist", "rb").read())
+          assert "NSCameraUsageDescription" in p and p["NSCameraUsageDescription"].strip(), "Missing NSCameraUsageDescription in compiled Info.plist!"
+          print("Verified NSCameraUsageDescription:", p["NSCameraUsageDescription"])
+          '
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
           cp -R "$APP_PATH" "$RUNNER_TEMP/ipa/Payload/"
           (cd "$RUNNER_TEMP/ipa" && zip -r -y "$RUNNER_TEMP/SpaceDraft-Unsigned.ipa" Payload)

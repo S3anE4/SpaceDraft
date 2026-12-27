@@ -1,24 +1,34 @@
 import SwiftUI
+import UIKit
 import RoomPlan
+import AVFoundation
 
 /// 全螢幕即時 LiDAR 空間掃描介面
 struct RoomScannerView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var manager = RoomScanSessionManager()
+    @State private var cameraAuthStatus: AVAuthorizationStatus = AVCaptureDevice.authorizationStatus(for: .video)
 
     let onProjectCreated: (SpaceProject) -> Void
 
     var body: some View {
         ZStack {
-            if RoomScanSessionManager.isLiDARSupported {
+            if !RoomScanSessionManager.isLiDARSupported {
+                unsupportedDeviceView
+            } else if cameraAuthStatus == .authorized {
                 RoomCaptureViewRepresentable(manager: manager)
                     .ignoresSafeArea()
-            } else {
-                unsupportedDeviceView
-            }
-
-            if RoomScanSessionManager.isLiDARSupported {
                 scannerOverlay
+            } else if cameraAuthStatus == .notDetermined {
+                cameraPermissionRequestView
+            } else {
+                cameraPermissionDeniedView
+            }
+        }
+        .task {
+            if RoomScanSessionManager.isLiDARSupported && cameraAuthStatus == .notDetermined {
+                let granted = await AVCaptureDevice.requestAccess(for: .video)
+                cameraAuthStatus = granted ? .authorized : .denied
             }
         }
         .onChange(of: manager.generatedProject) { _, newProject in
@@ -32,6 +42,44 @@ struct RoomScannerView: View {
                 manager.cancelScan()
             }
         }
+    }
+
+    private var cameraPermissionRequestView: some View {
+        VStack(spacing: 16) {
+            ProgressView()
+            Text("正在請求相機與 LiDAR 權限...")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(.systemBackground))
+    }
+
+    private var cameraPermissionDeniedView: some View {
+        VStack(spacing: 20) {
+            Image(systemName: "camera.fill")
+                .font(.system(size: 48))
+                .foregroundStyle(.orange)
+            Text("尚未允許相機權限")
+                .font(.title3.bold())
+            Text("SpaceDraft 需要使用相機與 LiDAR 掃描儀來量測空間。請前往 iPhone「設定 → SpaceDraft」開啟相機權限。")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 32)
+            HStack(spacing: 12) {
+                Button("返回") { dismiss() }
+                    .buttonStyle(.bordered)
+                Button("前往設定") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(.systemBackground))
     }
 
     private var scannerOverlay: some View {

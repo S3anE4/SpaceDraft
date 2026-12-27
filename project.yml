@@ -31,6 +31,27 @@ targets:
           - "**/*.md"
     info:
       path: SpaceDraft/Resources/Info.plist
+      properties:
+        CFBundleDevelopmentRegion: zh-Hant
+        CFBundleDisplayName: SpaceDraft
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        LSRequiresIPhoneOS: true
+        NSCameraUsageDescription: SpaceDraft 需要使用相機與 LiDAR 掃描儀來量測室內牆面尺寸、辨識家具物件並產生 2D/3D 設計圖。所有掃描資料僅於本機處理。
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UILaunchScreen:
+          UIColorName: AccentColor
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
     settings:
       base:
         PRODUCT_NAME: SpaceDraft

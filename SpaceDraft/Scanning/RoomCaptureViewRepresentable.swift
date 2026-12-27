@@ -1,28 +1,74 @@
 import SwiftUI
+import UIKit
 import RoomPlan
 
-/// 將 UIKit RoomCaptureView 封裝給 SwiftUI，並正確處理 NSCoding / @objc Delegate 要求
-struct RoomCaptureViewRepresentable: UIViewRepresentable {
+/// 使用標準 UIViewController 生命週期封裝 RoomCaptureView（避免 frame == .zero 或尚未加入 Window 即啟動 ARSession 導致閃退）
+struct RoomCaptureViewRepresentable: UIViewControllerRepresentable {
     @ObservedObject var manager: RoomScanSessionManager
 
-    func makeUIView(context: Context) -> RoomCaptureView {
-        let view = RoomCaptureView(frame: .zero)
-        view.delegate = context.coordinator
-        view.captureSession.delegate = context.coordinator
-
-        Task { @MainActor in
-            manager.attach(captureView: view)
-            manager.startScanningRoom()
-        }
-        return view
+    func makeUIViewController(context: Context) -> RoomCaptureHostViewController {
+        let controller = RoomCaptureHostViewController(manager: manager, coordinator: context.coordinator)
+        return controller
     }
 
-    func updateUIView(_ uiView: RoomCaptureView, context: Context) {
+    func updateUIViewController(_ uiViewController: RoomCaptureHostViewController, context: Context) {
         // 避免 SwiftUI 狀態更新造成 RoomCaptureSession 重新啟動
     }
 
     func makeCoordinator() -> Coordinator {
         Coordinator(manager: manager)
+    }
+
+    final class RoomCaptureHostViewController: UIViewController {
+        private let manager: RoomScanSessionManager
+        private let coordinator: Coordinator
+        private var roomCaptureView: RoomCaptureView?
+        private var hasStartedSession = false
+
+        init(manager: RoomScanSessionManager, coordinator: Coordinator) {
+            self.manager = manager
+            self.coordinator = coordinator
+            super.init(nibName: nil, bundle: nil)
+        }
+
+        @available(*, unavailable)
+        required init?(coder: NSCoder) {
+            fatalError("init(coder:) has not been implemented")
+        }
+
+        override func viewDidLoad() {
+            super.viewDidLoad()
+            view.backgroundColor = .black
+
+            let initialFrame = view.bounds.isEmpty ? UIScreen.main.bounds : view.bounds
+            let captureView = RoomCaptureView(frame: initialFrame)
+            captureView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            captureView.delegate = coordinator
+            captureView.captureSession.delegate = coordinator
+            view.addSubview(captureView)
+            self.roomCaptureView = captureView
+
+            Task { @MainActor in
+                manager.attach(captureView: captureView)
+            }
+        }
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            guard !hasStartedSession, let captureView = roomCaptureView else { return }
+            hasStartedSession = true
+            Task { @MainActor in
+                manager.attach(captureView: captureView)
+                manager.startScanningRoom()
+            }
+        }
+
+        override func viewWillDisappear(_ animated: Bool) {
+            super.viewWillDisappear(animated)
+            if isBeingDismissed {
+                roomCaptureView?.captureSession.stop(pauseARSession: true)
+            }
+        }
     }
 
     /// RoomCaptureViewDelegate 繼承自 NSCoding，必須加上明確 @objc 名稱並實作 NSCoding 介面
