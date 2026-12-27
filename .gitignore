@@ -1,0 +1,26 @@
+# XcodeGen 產生的專案檔（統一由 project.yml 產生）
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+
+# Build outputs & archives
+build/
+DerivedData/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Signing secrets (絕不可提交至 Git!)
+signing_local/
+*.p12
+*.p8
+*.cer
+*.mobileprovision
+ExportOptions.plist
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.idea/

@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "sswg.swift-lang",
+    "redhat.vscode-yaml",
+    "github.vscode-github-actions",
+    "eamodio.gitlens"
+  ]
+}
