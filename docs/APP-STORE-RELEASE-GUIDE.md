@@ -44,7 +44,7 @@
    - **IPA**：把剛才下載的 `SpaceDraft-Unsigned.ipa` 拖曳進去
    - **Apple ID**：輸入你平常用的免費個人 Apple ID（首次會要求輸入密碼與雙重認證 6 碼驗證碼，只用來向 Apple 申請個人免費測試簽章）
    - 勾選進階選項中的 **Automatic refresh**（未來只要手機和電腦在同一個 Wi-Fi 下，Sideloadly 會自動幫你續簽，省去每 7 天重裝的麻煩！）
-4. 點擊 **Start**，等約 30 秒顯示 `Done.`，你的 iPhone 17 Pro Max 桌面就會出現 **SpaceDraft** 圖示！
+4. 點擊 **Start**，看到日誌出現 **`Installing: 100% InstallComplete`** 與 **`Done.`** 就代表已經 100% 安裝完成，你的 iPhone 17 Pro Max 桌面會出現 **SpaceDraft** 藍色建築圖示！
 
 ### 步驟 3：在 iPhone 17 Pro Max 開啟「開發者模式」與「信任憑證」（僅首次需要）
 1. **開啟開發者模式**（iOS 16+ 側載自製 App 必做一次）：
@@ -52,6 +52,18 @@
 2. **信任自己的免費憑證**：
    - 打開 iPhone **設定 → 一般 → VPN 與裝置管理** → 點一下你自己的 Apple ID → 點 **信任「...」**。
 3. 回到桌面點擊 **SpaceDraft** → 允許「相機」權限 → 就可以直接用 iPhone 17 Pro Max 的 LiDAR 開始掃描房間了！
+
+### 實戰排錯：Windows 10 上 Sideloadly 顯示 `<no devices detected>` 怎麼解？
+如果插上 iPhone 後 Sideloadly 抓不到裝置，常見原因是 **Windows Update 服務被停用**，導致新版 iTunes 12.13 無法透過 Windows Update 自動抓回 Apple 官方 USB 驅動，Windows 只能把手機當成一般拍照 MTP 裝置（`wpdmtp.inf`）。解法如下（**不需開啟 Windows Update**）：
+1. 確認 **iTunes（非 Store 版）** 內的 `AppleMobileDeviceSupport64.msi` 與 **iCloud（非 Store 版）** 內的 `AppleApplicationSupport*.msi`、`iCloud*.msi`、`Bonjour64.msi` 皆已安裝完成（若直接執行 `iCloudSetup.exe` 出現 `1603`，可用 `/extract` 解出內部 `.msi` 再以 `msiexec /i <檔名>.msi /qn /norestart` 逐一安裝）。
+2. 到微軟官方 **[Microsoft Update Catalog](https://www.catalog.update.microsoft.com/)** 搜尋 `Apple, Inc. - USBDevice`，下載 **64 位元（`NTamd64`）** 且包含 `PID_12A8` 的 `AppleUsb.inf` 官方 `.cab` 套件並解壓縮。
+3. 以系統管理員身分在 PowerShell 執行：
+   ```powershell
+   pnputil /add-driver "<解壓路徑>\AppleUsb.inf" /install
+   Restart-Service -Name "Apple Mobile Device Service" -Force
+   pnputil /scan-devices
+   ```
+4. 裝置管理員出現 **`Apple Mobile Device USB Composite Device`** 與 **`Apple Mobile Device USB Device`**（且 `Apple Mobile Device Service` 與 `Bonjour Service` 皆為 Running）後，按一下 Sideloadly 左下角重新整理即可抓到 iPhone。
 
 > 💡 **備註（AltStore 替代方案）**：如果你更習慣從手機直接管理 App 與自動續簽，也可以用 **[AltStore](https://altstore.io/)**（Windows 裝 AltServer + 手機裝 AltStore），同樣把 GitHub Actions 產出的 `SpaceDraft-Unsigned.ipa` 傳到手機用 AltStore 開啟安裝即可。
 

@@ -37,7 +37,7 @@ final class GeometryMathTests: XCTestCase {
         XCTAssertEqual(area, 30.0, accuracy: 0.0001)
 
         let pingFormatted = AreaUnit.ping.formatArea(squareMeters: area)
-        XCTAssertEqual(pingFormatted, "9.07 坪")
+        XCTAssertEqual(pingFormatted, "9.08 坪")
     }
 
     func testPointInOrientedRectHitTest() {

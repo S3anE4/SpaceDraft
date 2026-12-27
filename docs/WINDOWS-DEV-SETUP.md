@@ -4,12 +4,19 @@
 
 ---
 
-## 1. 本機已就緒的環境與工具
+## 1. 本機已就緒並實測通過的環境與工具
 
-- **Git**：已初始化本機儲存庫並設定 `core.autocrlf = false` 與 `core.eol = lf`（防止 Windows 換行符影響 macOS 建置腳本）。
+本機（Windows 10 x64）已完成以下全部環境建置並實機驗證通過：
+
+- **Git**：已初始化本機儲存庫並連結遠端倉庫 `https://github.com/S3anE4/SpaceDraft`（`main` 分支，已設定 `core.autocrlf = false` 與 `core.eol = lf` 防止 Windows 換行符影響 macOS 腳本）。
 - **Python 3.13**：用來執行本機靜態驗證 (`scripts/validate_project.py`) 與 AppIcon 產生器 (`scripts/generate_app_icon.py`)。
 - **VS Code 設定**：已在 `.vscode/extensions.json` 與 `.vscode/settings.json` 配置 Swift 語法高亮與 YAML / GitHub Actions 支援。
-- **XcodeGen (`project.yml`)**：取代手寫 `.xcodeproj`，推送到 GitHub 後由雲端 `macos-15` 自動生成乾淨合法的 Xcode 專案。
+- **XcodeGen (`project.yml`)**：取代手寫 `.xcodeproj`，推送到 GitHub 後由雲端 `macos-15` 自動生成合法的 Xcode 專案。
+- **iPhone 側載與 Apple 驅動（已實機完成安裝）**：
+  - **Sideloadly v0.80**：安裝於 `%LOCALAPPDATA%\Sideloadly\sideloadly.exe`
+  - **iTunes 12.13（桌面版）** + **Apple Mobile Device Support** + **iCloud 7.21（桌面版）** + **Bonjour 服務**
+  - **微軟官方 64 位元 `AppleUsb.inf` 驅動**：已離線安裝至 DriverStore，不依賴 Windows Update 即可透過 USB 正常辨識 iPhone 17 Pro Max
+  - **最新編譯產物位置**：本機 `dist/SpaceDraft-Unsigned.ipa`（`.gitignore` 已排除 `*.ipa` 不進版控）
 
 ---
 

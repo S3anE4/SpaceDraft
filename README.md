@@ -16,6 +16,8 @@
 - **多格式專業匯出**：一鍵輸出 **2D 高畫質 PNG**、**2D 設計圖 PDF**、**反映最新物件增刪的 3D USDZ 模型**（支援 iOS QuickLook AR）與 **JSON 結構檔**。
 - **內建範例空間（Demo Project）**：無需掃描也能立刻體驗兩房一廳的 2D/3D 編輯與物件增刪功能。
 
+> ✅ **實機驗證狀態**：已完成 GitHub Actions 雲端 `macos-15` 自動編譯、產出 `SpaceDraft-Unsigned.ipa`，並透過 Windows 10 + Sideloadly 成功安裝至 **iPhone 17 Pro Max** 個人自用。
+
 ## 專案文件導覽
 
 - 領域詞彙表：[GLOSSARY.md](./GLOSSARY.md)
